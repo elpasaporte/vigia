@@ -9,7 +9,7 @@ import (
 
 // Defaults are the plaintext files a gopass store holds by design: the
 // recipient lists, the exported public keys, gopass's per-store config at the
-// root, gopass's own folder (its `gopass create` templates), passwords-droid's
+// root, gopass's own folder (its `gopass create` templates), pasaporte-android's
 // folder icons, and the files a Git repository on GitHub usually has.
 func Defaults() []string {
 	return []string{

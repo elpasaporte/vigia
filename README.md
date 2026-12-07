@@ -8,7 +8,7 @@
 
 `vigia` is a GitHub Action and a command-line tool that checks a gopass store checkout. It reads who each entry is encrypted for, not what the entry says, so it needs no private key. It finds the mistakes that a store can carry for months without a sign: an entry that a recipient cannot decrypt, a recipient whose key expired, a file that was committed in plaintext, and a private key in the repository.
 
-It is part of [elpasaporte](https://github.com/elpasaporte), a family of tools that bring one gopass store to every device, such as the Android client [passwords-droid](https://github.com/elpasaporte/passwords-droid) and the browser extension [puente](https://github.com/elpasaporte/puente).
+It is part of [elpasaporte](https://github.com/elpasaporte), a family of tools that bring one gopass store to every device, such as the Android client [pasaporte-android](https://github.com/elpasaporte/pasaporte-android) and the browser extension [puente](https://github.com/elpasaporte/puente).
 
 ## Checks
 
@@ -26,7 +26,7 @@ The `.git` folder is not checked. Errors fail the run; warnings fail it only wit
 
 ### Allowed plaintext files
 
-The allow list has the files a gopass store has by design: `.gpg-id` in any folder, `.public-keys/**`, `config` at the root (gopass's per-store configuration), `.gopass/**` (the `gopass create` templates), `.icons.json` (the folder icons of passwords-droid), `.gitattributes`, `.gitignore`, `.github/**`, `README`, `README.*`, `LICENSE` and `LICENSE.*`. A symbolic link to a folder is not a file: the entries are checked where the link points.
+The allow list has the files a gopass store has by design: `.gpg-id` in any folder, `.public-keys/**`, `config` at the root (gopass's per-store configuration), `.gopass/**` (the `gopass create` templates), `.icons.json` (the folder icons of pasaporte-android), `.gitattributes`, `.gitignore`, `.github/**`, `README`, `README.*`, `LICENSE` and `LICENSE.*`. A symbolic link to a folder is not a file: the entries are checked where the link points.
 
 Add patterns with `--allow` (or the action's `allow` input). A pattern without `/` matches a file name in any folder, such as `*.txt`. A pattern with `/` matches the path from the store root, such as `docs/*.md`, and a leading `/` anchors a bare name to the root, such as `/todo`. A pattern that ends in `/**` matches everything under a folder, such as `docs/**`. `*`, `?` and `[...]` do not match across `/`.
 
