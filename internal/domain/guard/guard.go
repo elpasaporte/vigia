@@ -131,7 +131,8 @@ func (g Guard) Run() (finding.Report, error) {
 }
 
 // visit is the fs.WalkDirFunc of the walk over the store. It skips Git's
-// own folder.
+// own folder, and a symbolic link to a folder: Git keeps the link, not the
+// files, and the folder it points to is walked on its own.
 func (r *run) visit(name string, d fs.DirEntry, err error) error {
 	if err != nil {
 		return err
@@ -139,6 +140,13 @@ func (r *run) visit(name string, d fs.DirEntry, err error) error {
 
 	if d.Name() == ".git" && d.IsDir() {
 		return fs.SkipDir
+	}
+
+	if d.Type()&fs.ModeSymlink != 0 {
+		info, statErr := fs.Stat(r.Store, name)
+		if statErr == nil && info.IsDir() {
+			return nil
+		}
 	}
 
 	if !d.IsDir() && d.Name() != ".git" && !r.classify(name) {

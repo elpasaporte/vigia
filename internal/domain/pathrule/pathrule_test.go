@@ -20,6 +20,8 @@ func TestDefaults(t *testing.T) {
 		".public-keys/ABCDEF":          true,
 		".gopass/create/website.yml":   true,
 		".icons.json":                  true,
+		"config":                       true,
+		"work/config":                  false,
 		"README.md":                    true,
 		"docs/README":                  true,
 		".github/workflows/guard.yaml": true,
@@ -40,7 +42,7 @@ func TestDefaults(t *testing.T) {
 func TestCustom(t *testing.T) {
 	t.Parallel()
 
-	rules, err := pathrule.New([]string{"/docs/*.md", "*.txt", "assets/**", " "})
+	rules, err := pathrule.New([]string{"/docs/*.md", "*.txt", "assets/**", "/todo", " ", "/"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -51,6 +53,8 @@ func TestCustom(t *testing.T) {
 		"a/b/notes.txt":      true,
 		"assets/x/y.png":     true,
 		"other/assets/y.png": false,
+		"todo":               true,
+		"work/todo":          false,
 	}
 
 	for name, want := range cases {

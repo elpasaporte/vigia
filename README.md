@@ -24,9 +24,9 @@ The `.git` folder is not checked. Errors fail the run; warnings fail it only wit
 
 ### Allowed plaintext files
 
-The allow list has the files a gopass store has by design: `.gpg-id` in any folder, `.public-keys/**`, `.gopass/**` (the `gopass create` templates), `.icons.json` (the folder icons of passwords-droid), `.gitattributes`, `.gitignore`, `.github/**`, `README`, `README.*`, `LICENSE` and `LICENSE.*`.
+The allow list has the files a gopass store has by design: `.gpg-id` in any folder, `.public-keys/**`, `config` at the root (gopass's per-store configuration), `.gopass/**` (the `gopass create` templates), `.icons.json` (the folder icons of passwords-droid), `.gitattributes`, `.gitignore`, `.github/**`, `README`, `README.*`, `LICENSE` and `LICENSE.*`. A symbolic link to a folder is not a file: the entries are checked where the link points.
 
-Add patterns with `--allow` (or the action's `allow` input). A pattern without `/` matches a file name in any folder, such as `*.txt`. A pattern with `/` matches the path from the store root, such as `docs/*.md`. A pattern that ends in `/**` matches everything under a folder, such as `docs/**`. `*`, `?` and `[...]` do not match across `/`.
+Add patterns with `--allow` (or the action's `allow` input). A pattern without `/` matches a file name in any folder, such as `*.txt`. A pattern with `/` matches the path from the store root, such as `docs/*.md`, and a leading `/` anchors a bare name to the root, such as `/todo`. A pattern that ends in `/**` matches everything under a folder, such as `docs/**`. `*`, `?` and `[...]` do not match across `/`.
 
 ## Use it in a store repository
 

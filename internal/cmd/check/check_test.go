@@ -347,6 +347,38 @@ func TestCheck(t *testing.T) {
 	}
 }
 
+// TestSymlinkedFolder checks a store where one folder is a symbolic link to
+// another, as gopass users make for an entry with two names: the link is not
+// a plaintext file, and the entries behind it are checked once, where they
+// live.
+func TestSymlinkedFolder(t *testing.T) {
+	t.Parallel()
+
+	k := makeKeys(t)
+	alice := pgptest.Fingerprint(k.alice)
+
+	files := map[string][]byte{
+		".gpg-id":           gpgID(alice),
+		"mail/password.gpg": pgptest.Encrypt(t, "pw", k.alice),
+	}
+	k.export(files, k.alice)
+	dir := store(t, files)
+
+	err := os.Symlink("mail", filepath.Join(dir, "mail.example.com"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	out, _, err := run(t, dir)
+	if err != nil {
+		t.Fatalf("check failed: %v\n%s", err, out)
+	}
+
+	if !strings.Contains(out, "3 files checked (1 entry), 0 errors, 0 warnings") {
+		t.Errorf("want a clean store with one entry, got:\n%s", out)
+	}
+}
+
 func TestMissingStore(t *testing.T) {
 	t.Parallel()
 
