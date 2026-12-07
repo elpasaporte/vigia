@@ -1,0 +1,94 @@
+---
+name: vigía
+description: Guard a gopass password store repository. Checks recipients, .gpg-id files, exported keys, plaintext files and private keys, with no private key.
+author: elpasaporte
+branding:
+  icon: shield
+  color: green
+
+inputs:
+  path:
+    description: The store's root folder, relative to the workspace.
+    default: "."
+  allow:
+    description: More plaintext files the store may hold, one pattern per line (see the README for the pattern rules).
+    default: ""
+  strict:
+    description: Fail on warnings too ("true" or "false").
+    default: "false"
+  expiry-days:
+    description: Warn when a recipient's key expires within this many days.
+    default: "30"
+  version:
+    description: >-
+      A released version such as v1.2.3 to download, with its checksum checked. Empty (the default) builds vigia
+      from the action's own source, at exactly the ref the workflow names, with Go from go.mod.
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    # github.action_path is read in a run step, not in a `with:`, where some
+    # runner versions resolve it to the nested action's folder.
+    - name: Find vigia's source
+      id: source
+      shell: bash
+      run: echo "dir=${GITHUB_ACTION_PATH}" >> "${GITHUB_OUTPUT}"
+
+    - name: Set up Go
+      if: inputs.version == ''
+      uses: actions/setup-go@v7
+      with:
+        go-version-file: ${{ steps.source.outputs.dir }}/go.mod
+        cache: false
+
+    - name: Build vigia
+      if: inputs.version == ''
+      shell: bash
+      working-directory: ${{ steps.source.outputs.dir }}
+      run: go build -trimpath -o "${RUNNER_TEMP}/vigia-bin/vigia" ./cmd/vigia
+
+    - name: Download vigia
+      if: inputs.version != ''
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+      run: |
+        case "${RUNNER_OS}" in
+          Linux) os=linux ;;
+          macOS) os=darwin ;;
+          *) echo "::error title=vigia::no release for ${RUNNER_OS}" && exit 2 ;;
+        esac
+        case "${RUNNER_ARCH}" in
+          X64) arch=amd64 ;;
+          ARM64) arch=arm64 ;;
+          *) echo "::error title=vigia::no release for ${RUNNER_ARCH}" && exit 2 ;;
+        esac
+        archive="vigia_${os}_${arch}.tar.gz"
+        base="https://github.com/elpasaporte/vigia/releases/download/${VERSION}"
+        dir="${RUNNER_TEMP}/vigia-bin"
+        mkdir -p "${dir}"
+        cd "${dir}"
+        curl -fsSL --retry 3 -o "${archive}" "${base}/${archive}"
+        curl -fsSL --retry 3 -o checksums.txt "${base}/checksums.txt"
+        grep -E "  ${archive}\$" checksums.txt > expected.txt
+        if command -v sha256sum >/dev/null; then sha256sum -c expected.txt; else shasum -a 256 -c expected.txt; fi
+        tar -xzf "${archive}" vigia
+        rm -f "${archive}" checksums.txt expected.txt
+
+    - name: Check the store
+      shell: bash
+      env:
+        VIGIA_STORE: ${{ inputs.path }}
+        VIGIA_STRICT: ${{ inputs.strict }}
+        VIGIA_EXPIRY_DAYS: ${{ inputs.expiry-days }}
+        VIGIA_FORMAT: github
+        ALLOW: ${{ inputs.allow }}
+      run: |
+        args=()
+        while IFS= read -r pattern; do
+          if [[ -n "${pattern//[[:space:]]/}" ]]; then
+            args+=(--allow "${pattern}")
+          fi
+        done <<< "${ALLOW}"
+        "${RUNNER_TEMP}/vigia-bin/vigia" check "${args[@]}"

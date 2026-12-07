@@ -1,0 +1,109 @@
+---
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: golangci/golangci-lint-action@v9
+        with:
+          version: latest
+          args: --timeout=5m
+
+  test:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - run: go test -race -covermode=atomic -coverprofile=coverage.out ./...
+      - run: go mod tidy -diff
+
+  build:
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: goreleaser/goreleaser-action@v7
+        with:
+          version: "~> v2"
+          args: check
+      - uses: goreleaser/goreleaser-action@v7
+        with:
+          version: "~> v2"
+          args: build --snapshot --clean
+
+  # Runs action.yml itself on a throwaway store that gpg makes in the job:
+  # a clean store must pass and a store with a plaintext file must fail.
+  action:
+    needs: [lint, test]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Make a throwaway store
+        shell: bash
+        run: |
+          export GNUPGHOME="${RUNNER_TEMP}/gnupg"
+          mkdir -m 700 "${GNUPGHOME}"
+          gpg --batch --pinentry-mode loopback --passphrase '' --quick-gen-key "CI throwaway" default default 1d
+          fpr="$(gpg --with-colons --list-keys "CI throwaway" | awk -F: '/^fpr/ { print $10; exit }')"
+          mkdir -p ci-store/.public-keys ci-store/web
+          echo "${fpr}" > ci-store/.gpg-id
+          gpg --armor --export "${fpr}" > "ci-store/.public-keys/${fpr}"
+          echo "not a real password" | gpg --batch --encrypt --recipient "${fpr}" --output ci-store/web/example.gpg
+      - name: A clean store passes
+        uses: ./
+        with:
+          path: ci-store
+          expiry-days: "0"
+      - name: Add a plaintext file
+        run: echo "plaintext" > ci-store/notes.txt
+      - name: A store with a plaintext file fails
+        id: dirty
+        continue-on-error: true
+        uses: ./
+        with:
+          path: ci-store
+      - name: Expect the failure
+        if: steps.dirty.outcome != 'failure'
+        run: |
+          echo "::error title=vigia::the action passed a store with a plaintext file"
+          exit 1
+
+  actionlint:
+    uses: elpasaporte/.github/.github/workflows/actionlint.yaml@main
+
+  markdownlint:
+    uses: elpasaporte/.github/.github/workflows/markdownlint.yaml@main

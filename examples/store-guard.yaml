@@ -1,0 +1,33 @@
+---
+# Copy this file to .github/workflows/store-guard.yaml in the private
+# repository of a gopass store. It needs no secret: vigia reads who each
+# entry is encrypted for, never what it says, so the job gets no private key.
+name: store-guard
+
+on:
+  push:
+  pull_request:
+  # Weekly, because a store can go wrong without a commit: a recipient's key
+  # expires on a date, and vigia warns 30 days before.
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  vigia:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      # For the strongest pin, use a full commit SHA in place of v1.
+      - uses: elpasaporte/vigia@v1
+        # Every input is optional; these are the defaults.
+        with:
+          path: .
+          strict: "false"
+          expiry-days: "30"
+          allow: ""
