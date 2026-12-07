@@ -1,5 +1,7 @@
 # vigia
 
+![El Pasaporte logo: a passport with a key on its cover](https://raw.githubusercontent.com/elpasaporte/.github/main/brand/logo.svg)
+
 *Vigía* is Spanish for "lookout": the person at the top of the mast who watches for danger. This one watches the Git repository of a [gopass](https://www.gopass.pw/) password store, on every push and once a week.
 
 ## Introduction
