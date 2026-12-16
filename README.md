@@ -18,7 +18,7 @@ It finds the mistakes that a store can carry for months without a sign:
 
 ## Status
 
-vigia has no release yet, so the tag `v1` does not exist. Until the first release, pin the action to a commit SHA.
+The newest release is [v1.0.0](https://github.com/elpasaporte/vigia/releases/latest). The tag `v1` follows the newest 1.x release. For the strongest pin, use a full commit SHA in place of `v1`.
 
 ## Use it in a store repository
 
