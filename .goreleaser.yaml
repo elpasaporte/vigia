@@ -27,6 +27,7 @@ archives:
     files:
       - LICENSE
       - README.md
+      - docs/*
 
 release:
   github:
