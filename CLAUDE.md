@@ -4,7 +4,7 @@ Guidance for Claude Code working in this repository.
 
 ## What this is
 
-`vigia` is a Go CLI and a composite GitHub Action that checks a gopass store checkout with no private key: entries encrypted for every recipient of their nearest `.gpg-id`, `.gpg-id` lines that pin one exported key, recipient keys that are usable, no plaintext file, no private key. The README has the checks and the reason the password audit (revisor) runs on the Mac and not in CI.
+`vigia` is a Go CLI and a composite GitHub Action that checks a gopass store checkout with no private key: entries encrypted for every recipient of their nearest `.gpg-id`, `.gpg-id` lines that pin one exported key, recipient keys that are usable, no plaintext file, no private key. The README has the use; `docs/checks.md` has the checks and `docs/design.md` the privacy model and the reason the password audit (revisor) runs on the Mac and not in CI.
 
 ## Commands
 

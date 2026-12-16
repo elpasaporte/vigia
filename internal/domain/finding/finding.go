@@ -29,7 +29,7 @@ func (s Severity) String() string {
 // Check names one of vigia's checks.
 type Check string
 
-// The checks, in the order the README describes them.
+// The checks, in the order docs/checks.md describes them.
 const (
 	Recipients Check = "recipients"
 	GPGID      Check = "gpg-id"

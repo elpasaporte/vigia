@@ -11,7 +11,7 @@ inputs:
     description: The store's root folder, relative to the workspace.
     default: "."
   allow:
-    description: More plaintext files the store may hold, one pattern per line (see the README for the pattern rules).
+    description: More plaintext files the store may hold, one pattern per line (see docs/checks.md for the pattern rules).
     default: ""
   strict:
     description: Fail on warnings too ("true" or "false").
