@@ -31,7 +31,7 @@ var ErrHeader = errors.New("a broken age header")
 
 // StanzaTypes returns the type of each recipient stanza in the header of an
 // age file, binary or armored, in the file's order: "X25519",
-// "mlkem768x25519", "p256tag", "scrypt" and so on. The stanzas that age
+// "mlkem768x25519", "p256tagv2", "scrypt" and so on. The stanzas that age
 // implementations add at random to keep parsers honest ("…-grease") are left
 // out. age does not say who a stanza is for, only its kind.
 func StanzaTypes(data []byte) ([]string, error) {

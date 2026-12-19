@@ -153,6 +153,29 @@ func TestCheckAge(t *testing.T) {
 			},
 		},
 		{
+			name: "hardware keys, as the Secure Enclave of a Mac has",
+			change: func(f map[string][]byte) {
+				mac, phone := agetest.TaggedHybrid(t), agetest.TaggedHybrid(t)
+				f["hw/.age-recipients"] = ageRecipients(mac.String(), phone.String())
+				f["hw/a.age"] = agetest.Encrypt(t, mac, phone)
+				f["old/.age-recipients"] = ageRecipients(agetest.Tagged(t).String())
+				f["old/a.age"] = agetest.Encrypt(t, agetest.Tagged(t))
+			},
+			want: []string{"vigia: 11 files checked (5 entries), 0 errors, 0 warnings."},
+		},
+		{
+			name: "an entry that a new hardware key cannot read",
+			change: func(f map[string][]byte) {
+				mac, phone := agetest.TaggedHybrid(t), agetest.TaggedHybrid(t)
+				f["hw/.age-recipients"] = ageRecipients(mac.String(), phone.String())
+				f["hw/a.age"] = agetest.Encrypt(t, mac)
+			},
+			want: []string{
+				"hw/a.age: error [recipients] encrypted for 1 mlkem768p256tagv2 recipients, but hw/.age-recipients names 2",
+			},
+			fail: true,
+		},
+		{
 			name: "an age identity in a file",
 			change: func(f map[string][]byte) {
 				f["keys.txt"] = []byte("# created\n" + dave.String() + "\n")

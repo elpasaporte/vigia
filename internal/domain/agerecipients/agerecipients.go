@@ -118,8 +118,8 @@ func (l Line) Stanza() string {
 	return map[Kind]string{
 		Native:       "X25519",
 		Hybrid:       "mlkem768x25519",
-		Tagged:       "p256tag",
-		TaggedHybrid: "mlkem768p384tag",
+		Tagged:       "p256tagv2",
+		TaggedHybrid: "mlkem768p256tagv2",
 		SSHEd25519:   sshEd25519,
 		SSHRSA:       sshRSA,
 	}[l.Kind]

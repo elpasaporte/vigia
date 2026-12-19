@@ -24,7 +24,7 @@ A store that gopass encrypts with age has `*.age` entries and an `.age-recipient
 An age file hides who it is for: its header has one stanza for each recipient, and a stanza says the kind of the recipient, not the key. So vigia cannot prove that an entry is for the keys that `.age-recipients` names. It checks what the header does say:
 
 - **The file is an age file for recipients.** Plaintext, a cut file and a file encrypted with a passphrase are errors.
-- **The entry has a stanza of the right kind for each line of its nearest `.age-recipients`.** `age1…` is `X25519`, `age1pq1…` is `mlkem768x25519`, `age1tag1…` is `p256tag`, `age1tagpq1…` is `mlkem768p384tag`, `age1se1…` and `age1yubikey1…` are `piv-p256`, and an SSH key is `ssh-ed25519` or `ssh-rsa`. An entry with fewer stanzas of a kind than the list has lines of that kind is an error: a recipient was added and the entry was not encrypted again.
+- **The entry has a stanza of the right kind for each line of its nearest `.age-recipients`.** `age1…` is `X25519`, `age1pq1…` is `mlkem768x25519`, `age1tag1…` is `p256tagv2`, `age1tagpq1…` is `mlkem768p256tagv2`, `age1se1…` and `age1yubikey1…` are `piv-p256`, and an SSH key is `ssh-ed25519` or `ssh-rsa`. An entry with fewer stanzas of a kind than the list has lines of that kind is an error: a recipient was added and the entry was not encrypted again.
 - **The entry has no stanza more than the list has lines** (warning): a recipient was removed and the entry was not encrypted again, or the entry was encrypted by hand for another key. A recipient of a plugin that vigia does not know counts for one stanza of any kind.
 
 A recipient that was replaced by another of the same kind, with the entries left as they were, is the case that vigia cannot see.

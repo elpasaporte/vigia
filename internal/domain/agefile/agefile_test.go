@@ -24,6 +24,8 @@ func TestStanzaTypes(t *testing.T) {
 		{"one X25519 recipient", agetest.Encrypt(t, x), []string{x25519}},
 		{"two X25519 recipients", agetest.Encrypt(t, x, x), []string{x25519, x25519}},
 		{"a post-quantum recipient", agetest.Encrypt(t, pq), []string{"mlkem768x25519"}},
+		{"a hardware key", agetest.Encrypt(t, agetest.Tagged(t)), []string{"p256tagv2"}},
+		{"a post-quantum hardware key", agetest.Encrypt(t, agetest.TaggedHybrid(t)), []string{"mlkem768p256tagv2"}},
 		{"armored", agetest.EncryptArmored(t, x), []string{x25519}},
 		{"a passphrase", agetest.Encrypt(t, agetest.Passphrase(t)), []string{agefile.Scrypt}},
 		{

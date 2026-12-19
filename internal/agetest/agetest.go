@@ -4,11 +4,14 @@ package agetest
 
 import (
 	"bytes"
+	"crypto/ecdh"
 	"io"
 	"testing"
 
 	"filippo.io/age"
 	"filippo.io/age/armor"
+	"filippo.io/age/tag"
+	"filippo.io/hpke"
 )
 
 // X25519 makes a classic age key.
@@ -34,6 +37,50 @@ func Hybrid(t *testing.T) *age.HybridIdentity {
 	}
 
 	return identity
+}
+
+// Tagged makes the recipient of a hardware key ("age1tag1…"), as the Secure
+// Enclave of a Mac has. The key is made in software here and thrown away:
+// only its public half is needed to encrypt.
+func Tagged(t *testing.T) *tag.Recipient {
+	t.Helper()
+
+	key, err := hpke.DHKEM(ecdh.P256()).GenerateKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// A tag recipient is the compressed point: the sign of Y, then X.
+	point := key.PublicKey().Bytes()
+	half := len(point) / 2 //nolint:mnd // an uncompressed point is one byte, X and Y
+
+	compressed := append([]byte{2 + point[len(point)-1]&1}, point[1:half+1]...)
+
+	//nolint:staticcheck // deprecated for new keys, but stores have them, so vigia must read them
+	recipient, err := tag.NewClassicRecipient(compressed)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return recipient
+}
+
+// TaggedHybrid makes the post-quantum recipient of a hardware key
+// ("age1tagpq1…").
+func TaggedHybrid(t *testing.T) *tag.Recipient {
+	t.Helper()
+
+	key, err := hpke.MLKEM768P256().GenerateKey()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	recipient, err := tag.NewHybridRecipient(key.PublicKey().Bytes())
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	return recipient
 }
 
 // Passphrase makes a recipient that encrypts with a passphrase, with the
