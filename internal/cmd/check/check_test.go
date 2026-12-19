@@ -17,8 +17,9 @@ import (
 )
 
 const (
-	day   = 24 * time.Hour
-	clean = "0 errors, 0 warnings"
+	day       = 24 * time.Hour
+	clean     = "0 errors, 0 warnings"
+	allowFlag = "--allow"
 )
 
 // keys are made once per test run; none of them is ever written outside a
@@ -247,7 +248,7 @@ func TestCheck(t *testing.T) {
 			change: func(f map[string][]byte) {
 				f["notes/todo.txt"] = []byte("call the bank\n")
 			},
-			args: []string{"--allow", "notes/**"},
+			args: []string{allowFlag, "notes/**"},
 			want: []string{clean},
 		},
 		{
@@ -263,7 +264,7 @@ func TestCheck(t *testing.T) {
 			change: func(f map[string][]byte) {
 				f["ssh/id"] = []byte("-----BEGIN OPENSSH " + "PRIVATE KEY-----\nAAAA\n")
 			},
-			args: []string{"--allow", "ssh/*"},
+			args: []string{allowFlag, "ssh/*"},
 			want: []string{"ssh/id:1: error [secrets] looks like a private key (OPENSSH)"},
 			fail: true,
 		},
@@ -391,7 +392,7 @@ func TestMissingStore(t *testing.T) {
 func TestBadPattern(t *testing.T) {
 	t.Parallel()
 
-	_, _, err := run(t, t.TempDir(), "--allow", "[")
+	_, _, err := run(t, t.TempDir(), allowFlag, "[")
 	if err == nil || !strings.Contains(err.Error(), "--allow") {
 		t.Errorf("error = %v, want a bad --allow pattern", err)
 	}

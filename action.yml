@@ -1,6 +1,6 @@
 ---
 name: vigía
-description: Guard a gopass password store repository. Checks recipients, .gpg-id files, exported keys, plaintext files and private keys, with no private key.
+description: Guard a gopass password store repository. Checks recipients, .gpg-id and .age-recipients files, exported keys, plaintext files and private keys, for GnuPG and age stores, with no private key.
 author: elpasaporte
 branding:
   icon: shield

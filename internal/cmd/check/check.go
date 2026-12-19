@@ -43,7 +43,8 @@ func Command() *cli.Command {
 		Name:  Name,
 		Usage: "check a gopass store checkout (the default command)",
 		Description: "Checks that every entry is encrypted for every recipient its .gpg-id names, that .gpg-id lines are " +
-			"full fingerprints of exported, usable keys, that no plaintext file and no private key is in the store. " +
+			"full fingerprints of exported, usable keys, that every age entry has a recipient of the right kind for each " +
+			"line of its .age-recipients, that no plaintext file and no private key is in the store. " +
 			"It needs no private key. Exit code 0: passed; 1: failed a check; 2: could not run.",
 		Flags: []cli.Flag{
 			&cli.StringFlag{

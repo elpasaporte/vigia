@@ -31,16 +31,17 @@ type Check string
 
 // The checks, in the order docs/checks.md describes them.
 const (
-	Recipients Check = "recipients"
-	GPGID      Check = "gpg-id"
-	Keys       Check = "keys"
-	Plaintext  Check = "plaintext"
-	Secrets    Check = "secrets"
+	Recipients    Check = "recipients"
+	GPGID         Check = "gpg-id"
+	AgeRecipients Check = "age-recipients"
+	Keys          Check = "keys"
+	Plaintext     Check = "plaintext"
+	Secrets       Check = "secrets"
 )
 
 // Checks lists every check in a fixed order, for summaries.
 func Checks() []Check {
-	return []Check{Recipients, GPGID, Keys, Plaintext, Secrets}
+	return []Check{Recipients, GPGID, AgeRecipients, Keys, Plaintext, Secrets}
 }
 
 // Finding is one problem. Path is slash-separated and relative to the store
@@ -60,7 +61,7 @@ type Report struct {
 	Findings []Finding
 	// Files is how many files were looked at.
 	Files int
-	// Entries is how many of them were encrypted entries (*.gpg).
+	// Entries is how many of them were encrypted entries (*.gpg and *.age).
 	Entries int
 }
 

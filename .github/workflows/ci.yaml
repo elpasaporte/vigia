@@ -64,8 +64,9 @@ jobs:
           version: "~> v2"
           args: build --snapshot --clean
 
-  # Runs action.yml itself on a throwaway store that gpg makes in the job:
-  # a clean store must pass and a store with a plaintext file must fail.
+  # Runs action.yml itself on a throwaway store that gpg makes in the job,
+  # and on one that age makes: a clean store must pass and a store with a
+  # plaintext file must fail.
   action:
     needs: [lint, test]
     runs-on: ubuntu-latest
@@ -101,6 +102,34 @@ jobs:
         if: steps.dirty.outcome != 'failure'
         run: |
           echo "::error title=vigia::the action passed a store with a plaintext file"
+          exit 1
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - name: Make a throwaway age store
+        shell: bash
+        run: |
+          go run filippo.io/age/cmd/age-keygen@v1.4.0 -pq -o "${RUNNER_TEMP}/age.key"
+          mkdir -p ci-age-store/web
+          go run filippo.io/age/cmd/age-keygen@v1.4.0 -y -o ci-age-store/.age-recipients "${RUNNER_TEMP}/age.key"
+          echo "not a real password" |
+            go run filippo.io/age/cmd/age@v1.4.0 -R ci-age-store/.age-recipients -o ci-age-store/web/example.age
+      - name: A clean age store passes
+        uses: ./
+        with:
+          path: ci-age-store
+      - name: Break the age entry
+        run: echo "plaintext" > ci-age-store/web/example.age
+      - name: An age store with a plaintext entry fails
+        id: dirty-age
+        continue-on-error: true
+        uses: ./
+        with:
+          path: ci-age-store
+      - name: Expect the failure of the age store
+        if: steps.dirty-age.outcome != 'failure'
+        run: |
+          echo "::error title=vigia::the action passed an age store with a plaintext entry"
           exit 1
 
   actionlint:

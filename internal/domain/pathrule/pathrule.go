@@ -14,6 +14,7 @@ import (
 func Defaults() []string {
 	return []string{
 		".gpg-id",
+		".age-recipients",
 		".public-keys/**",
 		"/config",
 		".gopass/**",

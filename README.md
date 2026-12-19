@@ -4,12 +4,13 @@
 
 *Vigía* is Spanish for "lookout": the person at the top of the mast who watches for danger. This one watches the Git repository of a [gopass](https://www.gopass.pw/) password store, on every push and once a week.
 
-`vigia` is a GitHub Action and a command-line tool that checks a gopass store checkout. It reads who each entry is encrypted for, not what the entry says, so it needs no private key. It is part of [elpasaporte](https://github.com/elpasaporte), a family of tools that bring one gopass store to every device.
+`vigia` is a GitHub Action and a command-line tool that checks a gopass store checkout, encrypted with GnuPG or with age. It reads who each entry is encrypted for, not what the entry says, so it needs no private key. It is part of [elpasaporte](https://github.com/elpasaporte), a family of tools that bring one gopass store to every device.
 
 It finds the mistakes that a store can carry for months without a sign:
 
-- `recipients`: an entry that a recipient of its `.gpg-id` cannot decrypt.
+- `recipients`: an entry that a recipient of its `.gpg-id` or `.age-recipients` cannot decrypt.
 - `gpg-id`: a `.gpg-id` line that does not pin one key.
+- `age-recipients`: an `.age-recipients` line that age cannot encrypt to.
 - `keys`: a recipient key that is missing, revoked, expired or expires soon.
 - `plaintext`: a file that is not an entry and not on the allow list.
 - `secrets`: a private key in the repository.

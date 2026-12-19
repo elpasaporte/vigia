@@ -1,5 +1,6 @@
-// Package guard runs vigia's checks over a gopass store checkout. It needs
-// no private key: it reads who each entry is encrypted for, not what it says.
+// Package guard runs vigia's checks over a gopass store checkout, encrypted
+// with GnuPG or with age. It needs no private key: it reads who each entry is
+// encrypted for, not what it says.
 package guard
 
 import (
@@ -17,10 +18,12 @@ import (
 )
 
 const (
-	gpgIDName  = ".gpg-id"
-	publicKeys = ".public-keys"
-	entryExt   = ".gpg"
-	dateLayout = "2006-01-02"
+	gpgIDName         = ".gpg-id"
+	publicKeys        = ".public-keys"
+	entryExt          = ".gpg"
+	ageRecipientsName = ".age-recipients"
+	ageEntryExt       = ".age"
+	dateLayout        = "2006-01-02"
 )
 
 // Certificate is a public key exported into the store's .public-keys folder.
@@ -88,23 +91,27 @@ type recipientList struct {
 type run struct {
 	Guard
 
-	report  finding.Report
-	keys    []exported
-	gpgIDs  map[string]*recipientList
-	entries []string
-	others  []string
+	report     finding.Report
+	keys       []exported
+	gpgIDs     map[string]*recipientList
+	ageLists   map[string]*ageList
+	entries    []string
+	ageEntries []string
+	others     []string
 }
 
 // Run walks the store and returns the report. It fails only when the store
 // cannot be read.
 func (g Guard) Run() (finding.Report, error) {
 	r := &run{
-		Guard:   g,
-		report:  finding.Report{Findings: nil, Files: 0, Entries: 0},
-		keys:    nil,
-		gpgIDs:  map[string]*recipientList{},
-		entries: nil,
-		others:  nil,
+		Guard:      g,
+		report:     finding.Report{Findings: nil, Files: 0, Entries: 0},
+		keys:       nil,
+		gpgIDs:     map[string]*recipientList{},
+		ageLists:   map[string]*ageList{},
+		entries:    nil,
+		ageEntries: nil,
+		others:     nil,
 	}
 
 	err := fs.WalkDir(g.Store, ".", r.visit)
@@ -120,11 +127,15 @@ func (g Guard) Run() (finding.Report, error) {
 		r.checkEntry(name)
 	}
 
+	for _, name := range r.ageEntries {
+		r.checkAgeEntry(name)
+	}
+
 	for _, name := range r.others {
 		r.checkOther(name)
 	}
 
-	r.report.Entries = len(r.entries)
+	r.report.Entries = len(r.entries) + len(r.ageEntries)
 	r.report.Sort()
 
 	return r.report, nil
@@ -156,7 +167,7 @@ func (r *run) visit(name string, d fs.DirEntry, err error) error {
 	return nil
 }
 
-// classify reads an exported key or a .gpg-id at once and queues an entry;
+// classify reads an exported key or a recipient list at once and queues an entry;
 // it returns false for any other file, which is checked once the keys and
 // recipients are known.
 func (r *run) classify(name string) bool {
@@ -167,8 +178,12 @@ func (r *run) classify(name string) bool {
 		r.readKey(name)
 	case path.Base(name) == gpgIDName:
 		r.readGPGID(name)
+	case path.Base(name) == ageRecipientsName:
+		r.readAgeRecipients(name)
 	case strings.HasSuffix(name, entryExt):
 		r.entries = append(r.entries, name)
+	case strings.HasSuffix(name, ageEntryExt):
+		r.ageEntries = append(r.ageEntries, name)
 	default:
 		return false
 	}
@@ -380,10 +395,11 @@ func (r *run) checkKey(name string, line int, cert Certificate) {
 	}
 }
 
-// governing returns the .gpg-id nearest to an entry, walking up to the root.
-func (r *run) governing(name string) *recipientList {
+// governing returns the recipient list nearest to an entry, walking up to the
+// root, or nil when no folder above the entry has one.
+func governing[T any](lists map[string]*T, name string) *T {
 	for dir := path.Dir(name); ; dir = path.Dir(dir) {
-		if list, ok := r.gpgIDs[dir]; ok {
+		if list, ok := lists[dir]; ok {
 			return list
 		}
 
@@ -407,7 +423,7 @@ func (r *run) checkEntry(name string) {
 		return
 	}
 
-	list := r.governing(name)
+	list := governing(r.gpgIDs, name)
 	if list == nil {
 		r.addf(finding.Recipients, finding.Error, name, 0, "no %s in this folder or above it names the recipients", gpgIDName)
 
