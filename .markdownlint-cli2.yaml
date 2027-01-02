@@ -2,6 +2,9 @@
 config:
   default: true
   MD013: false
+  # The banner and the badges of the README are centred, which Markdown cannot do.
+  MD033:
+    allowed_elements: [p, a, img]
 globs:
   - "**/*.md"
 ignores:
